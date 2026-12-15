@@ -42,7 +42,8 @@ button:disabled{opacity:.5;cursor:default}
 #draw{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:112px;font-size:36px;letter-spacing:.12em;background:var(--ember);border:0;color:var(--bg)}
 #draw::after{content:"";position:absolute;inset:0;background:var(--smudge) center/100% 100%,var(--grain-dark);opacity:.45;z-index:-1;pointer-events:none}
 #draw:active:not(:disabled){background:var(--amber)}
-header svg.logo{cursor:pointer}
+header svg.logo{cursor:pointer;touch-action:manipulation}
+header svg.logo,h1{-webkit-touch-callout:none}
 #log{position:fixed;left:0;right:0;bottom:0;max-height:82%;overflow:auto;background:var(--card);border-top:3px solid var(--ember);padding:24px max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .3s ease;z-index:4;box-shadow:0 -20px 40px rgba(0,0,0,.5)}
 #log.open{transform:none}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
@@ -136,7 +137,13 @@ $('draw').onclick=draw;
 
 const log=$('log');
 const setLog=o=>{log.classList.toggle('open',o);log.setAttribute('aria-hidden',!o)};
-document.querySelector('header svg.logo').addEventListener('click',()=>setLog(!log.classList.contains('open')));
+const logo=document.querySelector('header svg.logo');
+let lpress=null,lfired=false;
+const toggleLog=()=>setLog(!log.classList.contains('open'));
+logo.addEventListener('pointerdown',()=>{lfired=false;clearTimeout(lpress);lpress=setTimeout(()=>{lfired=true;toggleLog()},500)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>logo.addEventListener(ev,()=>clearTimeout(lpress)));
+logo.addEventListener('click',()=>{if(lfired){lfired=false;return}toggleLog()});
+logo.addEventListener('contextmenu',e=>e.preventDefault());
 $('close').onclick=()=>setLog(false);
 $('newgame').onclick=()=>$('dlg').classList.add('open');
 let hold=null;
