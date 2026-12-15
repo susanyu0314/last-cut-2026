@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Last Cut 2026">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121110">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex, nofollow">
 <title>Last Cut 2026 | ROUGH CUTS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +67,7 @@ header svg.logo,h1{-webkit-touch-callout:none}
 .br div{display:grid;place-items:center;aspect-ratio:1;background:var(--bg2);color:var(--dim);font-size:clamp(13px,2vmin,20px)}
 .br .lt{background:var(--bg);color:var(--ember)}
 .br .on{background:var(--ember);color:var(--bg)}
-.lf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lf{display:flex;gap:12px}.lf button{flex:1}
 @media(prefers-reduced-motion:reduce){#log{transition:none}}
 #dlg{position:fixed;inset:0;background:rgba(18,17,16,.88);display:none;place-items:center;padding:24px;z-index:5}
 #dlg.open{display:grid}
@@ -85,7 +91,7 @@ header svg.logo,h1{-webkit-touch-callout:none}
   <div class="lh"><h2 id="lt" class="x">已抽號碼<b id="cn">0</b>/ 75</h2></div>
   <ol id="order"></ol>
   <div id="board"></div>
-  <div class="lf"><button id="newgame">新的一局</button><button id="close">關閉</button></div>
+  <div class="lf"><button id="fs">全螢幕</button><button id="newgame">新的一局</button><button id="close">關閉</button></div>
 </section>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq"><div>
   <p id="dq">確定要清空所有已抽號碼，開始新的一局嗎？</p>
@@ -145,6 +151,11 @@ logo.addEventListener('pointerdown',()=>{lfired=false;clearTimeout(lpress);lpres
 logo.addEventListener('click',()=>{if(lfired){lfired=false;return}toggleLog()});
 logo.addEventListener('contextmenu',e=>e.preventDefault());
 $('close').onclick=()=>setLog(false);
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsLabel=()=>{$('fs').textContent=fsEl()?'離開全螢幕':'全螢幕'};
+$('fs').onclick=()=>{const d=document.documentElement;try{const p=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(d.requestFullscreen||d.webkitRequestFullscreen).call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}setLog(false)};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsLabel));
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)$('fs').hidden=true;
 $('newgame').onclick=()=>$('dlg').classList.add('open');
 let hold=null;
 const title=$('title');
